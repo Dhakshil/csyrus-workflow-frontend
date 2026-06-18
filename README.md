@@ -1,16 +1,121 @@
-# React + Vite
+# Csyrus Workflow — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React SPA for the Workflow Approval Management System. Users sign in with Google, requesters create/manage approval requests, reviewers approve or reject them with comments.
 
-Currently, two official plugins are available:
+> Built for the Csyrus Technologies Engineering Internship Technical Assessment.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer      | Technology                     |
+| ---------- | ------------------------------ |
+| Build tool | Vite 5                         |
+| Framework  | React 18                       |
+| Routing    | React Router 6                 |
+| HTTP       | Axios (with interceptors)      |
+| Testing    | Vitest + React Testing Library |
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Structure
+
+```
+src/
+├── api/          # Axios client + service modules (authApi, requestsApi, etc.)
+├── components/   # Reusable UI components (Layout)
+├── pages/        # Page components (Login, Dashboard, RequestForm, etc.)
+├── routes/       # Route guards (ProtectedRoute)
+├── context/      # React Context providers (AuthContext)
+├── hooks/        # Custom hooks (reserved)
+├── services/     # Business services (reserved)
+└── utils/        # Utility functions (reserved)
+```
+
+This structure matches the assessment spec exactly. API calls live in `src/api/` — components never call axios directly.
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+ (LTS recommended)
+- The backend running on http://localhost:8000 (see backend README)
+
+### 1. Install dependencies
+
+```bash
+git clone https://github.com/YOUR_USERNAME/csyrus-workflow-frontend.git
+cd csyrus-workflow-frontend
+npm install
+```
+
+### 2. Configure environment
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+
+| Variable                | Description                               |
+| ----------------------- | ----------------------------------------- |
+| `VITE_API_URL`          | Backend URL, e.g. `http://localhost:8000` |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID (for display)      |
+
+### 3. Run the dev server
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173
+
+---
+
+## Running tests
+
+```bash
+npm test
+```
+
+Tests use Vitest + React Testing Library. Covered:
+
+- Login component renders role buttons
+- AuthContext login/logout flow
+- RequestForm submission
+- ProtectedRoute redirect when unauthenticated
+
+---
+
+## Pages
+
+| Route                | Page                   | Access                   |
+| -------------------- | ---------------------- | ------------------------ |
+| `/login`             | Login                  | Public                   |
+| `/auth/callback`     | OAuth callback handler | Public                   |
+| `/dashboard`         | Requester Dashboard    | Requester only           |
+| `/reviewer`          | Reviewer Dashboard     | Reviewer only            |
+| `/requests/new`      | Create request form    | Requester only           |
+| `/requests/:id`      | Request detail         | Creator or reviewer      |
+| `/requests/:id/edit` | Edit request form      | Creator only, if PENDING |
+
+---
+
+## Architecture
+
+- **Axios interceptor** auto-attaches JWT to every request and redirects to `/login` on 401
+- **AuthContext** holds the current user, login, and logout functions
+- **ProtectedRoute** enforces auth + role at the routing level (not scattered through components)
+- **API service layer** abstracts all backend calls — components never import axios directly
+
+See `docs/architecture.png` for the full system diagram.
+
+---
+
+## License
+
+MIT
